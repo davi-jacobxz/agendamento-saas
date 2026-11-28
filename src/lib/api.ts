@@ -5,6 +5,7 @@ import type { NovoNegocio } from "./schemas";
 export interface Negocio {
   id: string; slug: string; name: string; contacto: string | null; status: "ativo" | "bloqueado";
   paid_until: string | null; created_at: string; total_marcacoes: number; disponivel: boolean;
+  whatsapp_reminders_enabled: boolean;
 }
 
 export interface AuditEntry {
@@ -39,6 +40,14 @@ export async function listarNegocios(): Promise<Negocio[]> {
 
 export async function definirBloqueio(id: string, bloqueado: boolean): Promise<void> {
   const { error } = await supabase.rpc("admin_set_blocked", { p_business_id: id, p_blocked: bloqueado });
+  if (error) throw error;
+}
+
+export async function definirLembretesWhatsApp(id: string, ativo: boolean): Promise<void> {
+  const { error } = await supabase.rpc("admin_set_whatsapp_reminders", {
+    p_business_id: id,
+    p_enabled: ativo,
+  });
   if (error) throw error;
 }
 
