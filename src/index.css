@@ -33,7 +33,8 @@ dialog::backdrop { background: rgba(20, 33, 31, 0.55); }
 
 
 /* Cor escolhida pela proprietária: aplicada somente ao painel administrativo. */
-.admin-theme { --admin-cor: #2F5D50; }
+.admin-theme { --admin-cor: #2F5D50; --admin-texto: #14211f; color: var(--admin-texto); }
+.admin-theme .text-ink { color: var(--admin-texto) !important; }
 .admin-theme :focus-visible { outline-color: var(--admin-cor); }
 .admin-theme .btn-primary,
 .admin-theme .bg-moss { background-color: var(--admin-cor) !important; }
