@@ -5,7 +5,7 @@ import { SUPABASE_KEY as key, SUPABASE_URL as url } from "./config";
 const pub = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
 export interface NegocioPublico {
-  nome: string; logo_path: string | null; cover_path: string | null; cor_principal: string;
+  nome: string; logo_path: string | null; cover_path: string | null; cor_principal: string; cor_secundaria: string;
   texto_boas_vindas: string | null; endereco: string | null; instagram: string | null; whatsapp: string | null; mensagem_whatsapp: string | null;
   rotulo_profissional: string; mensagem_confirmacao: string | null; antecedencia_max_dias: number;
 }
