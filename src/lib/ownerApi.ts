@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 
 export interface Negocio3 {
   id: string; slug: string; name: string; status: "ativo" | "bloqueado"; paid_until: string | null;
-  logo_path: string | null; cover_path: string | null; primary_color: string;
+  logo_path: string | null; cover_path: string | null; primary_color: string; secondary_color: string;
   welcome_text: string | null; address: string | null; instagram: string | null; whatsapp: string | null; whatsapp_message: string | null;
   professional_label: string; confirmation_message: string | null;
   min_notice_minutes: number; max_advance_days: number; slot_interval_minutes: number; buffer_minutes: number;
@@ -29,7 +29,7 @@ export function erroDono(e: unknown): string {
   return "Algo correu mal. Tente novamente.";
 }
 
-const NEG_COLS = "id, slug, name, status, paid_until, logo_path, cover_path, primary_color, welcome_text, address, instagram, whatsapp, whatsapp_message, professional_label, confirmation_message, min_notice_minutes, max_advance_days, slot_interval_minutes, buffer_minutes";
+const NEG_COLS = "id, slug, name, status, paid_until, logo_path, cover_path, primary_color, secondary_color, welcome_text, address, instagram, whatsapp, whatsapp_message, professional_label, confirmation_message, min_notice_minutes, max_advance_days, slot_interval_minutes, buffer_minutes";
 
 export async function meuNegocio(): Promise<Negocio3> {
   const { data, error } = await supabase.from("businesses").select(NEG_COLS).single();
