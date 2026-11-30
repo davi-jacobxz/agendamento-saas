@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Props } from "./tipos";
 import { ImageField } from "./ImageField";
 import { apagarImagem, enviarImagem, erroDono, guardarNegocio, type NegocioEditavel } from "../../lib/ownerApi";
-import { contrastWithWhite, normalizePhone } from "../../lib/format";
+import { contrastWithWhite, normalizePhone, readableTextColor } from "../../lib/format";
 import { MENSAGEM_WHATSAPP_PADRAO, VARIAVEIS_WHATSAPP, montarMensagemWhatsApp } from "../../lib/mensagem";
 
 const schema = z.object({
@@ -109,7 +109,7 @@ export function Negocio({ dados, recarregar }: Props) {
           <label htmlFor="n-cor-sec" className="label">Cor dos botões e destaques do painel</label>
           <div className="flex items-center gap-3">
             <input id="n-cor-sec" type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-line bg-white p-1" value={/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000"} onChange={(e) => setCorSecundaria(e.target.value)} />
-            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold" style={{ backgroundColor: corSecundaria, color: contrasteSecundaria >= 4.5 ? "#ffffff" : "#14211f" }}>Prévia</span>
+            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold" style={{ backgroundColor: corSecundaria, color: readableTextColor(corSecundaria) }}>Prévia</span>
           </div>
           <p className={`mt-1 text-sm font-medium ${secundariaIlegivel ? "text-brick" : "text-moss"}`}>
             {"Pode escolher qualquer cor. O sistema ajusta automaticamente a cor do texto para manter a leitura. Altera apenas os botões e detalhes do painel administrativo."}
