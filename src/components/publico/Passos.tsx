@@ -28,7 +28,7 @@ export function ListaServicos({ servicos, onEscolher }: { servicos: ServicoPubli
                     <span className="mt-2 flex"><span className="chip"><IcoRelogio /> {fmtDuracao(s.duracao_minutos)}</span></span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
-                    {s.preco_cents > 0 && <span className="text-lg font-extrabold" style={{ color: "var(--cor-secundaria)" }}>{fmtEuros(s.preco_cents)}</span>}
+                    {s.preco_cents > 0 && <span className="text-lg font-extrabold" style={{ color: "var(--cor)" }}>{fmtEuros(s.preco_cents)}</span>}
                     <span className="text-mute"><IcoSeta /></span>
                   </span>
                 </button>
@@ -46,7 +46,7 @@ export function EscolhaProfissional({ rotulo, profs, onEscolher }: { rotulo: str
     <ul className="space-y-3">
       <li>
         <button type="button" className="opcao flex items-center gap-3" aria-pressed={false} onClick={() => onEscolher(null)}>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg text-white" style={{ backgroundColor: "var(--cor-secundaria)" }} aria-hidden="true">✦</span>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg text-white" style={{ backgroundColor: "var(--cor)" }} aria-hidden="true">✦</span>
           <span className="min-w-0 flex-1"><span className="block font-bold">Sem preferência</span><span className="block text-sm text-mute">O primeiro {rotulo.toLowerCase()} livre</span></span>
           <span className="text-mute"><IcoSeta /></span>
         </button>
@@ -188,7 +188,7 @@ export function FormDados({ slug, negocio, servico, profNome, profId, dia, inici
 
   return (
     <form onSubmit={submeter} className="space-y-5" noValidate>
-      <div className="rounded-2xl border border-line border-l-4 bg-white p-4" style={{ borderLeftColor: "var(--cor-secundaria)" }}>
+      <div className="rounded-2xl border border-line border-l-4 bg-white p-4" style={{ borderLeftColor: "var(--cor)" }}>
         <p className="text-base font-bold">{servico.nome}</p>
         <p className="mt-0.5 first-letter:uppercase">{fmtDayLong(dia)}, às <strong>{fmtTime(inicio)}</strong></p>
         {profNome && <p className="text-sm text-mute">Com {profNome}</p>}
@@ -200,7 +200,7 @@ export function FormDados({ slug, negocio, servico, profNome, profId, dia, inici
         <label>Não preencha este campo<input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
       </div>
       <label className="flex items-start gap-3 rounded-xl border border-line bg-white p-3 text-sm">
-        <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0" style={{ accentColor: "var(--cor-secundaria)" }} checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0" style={{ accentColor: "var(--cor)" }} checked={ok} onChange={(e) => setOk(e.target.checked)} />
         <span>Autorizo que {negocio.nome} use o meu telefone para gerir esta marcação. <a href={`/privacidade?negocio=${slug}`} target="_blank" rel="noreferrer" className="font-semibold underline">Política de privacidade</a></span>
       </label>
       {erro && <p role="alert" className="err">{erro}</p>}
@@ -234,7 +234,7 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
       className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-line bg-paper p-0 text-ink shadow-2xl">
       <div className="relative px-6 pb-6 pt-9 text-center">
         <button type="button" onClick={onFechar} aria-label="Fechar" className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-2xl leading-none text-mute hover:bg-porcelain">×</button>
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "var(--cor-secundaria)" }} aria-hidden="true">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "var(--cor)" }} aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </div>
         <h2 id="conf-titulo" className="mt-4 text-2xl font-bold tracking-tight">Marcação confirmada</h2>
@@ -263,9 +263,9 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
 export function BannerConfirmada({ r, onVer }: { r: ResultadoMarcacao; onVer: () => void }) {
   const { m, quando } = detalhesDe(r);
   return (
-    <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-xl border-2 bg-paper px-4 py-3" style={{ borderColor: "var(--cor-secundaria)" }}>
+    <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-xl border-2 bg-paper px-4 py-3" style={{ borderColor: "var(--cor)" }}>
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--cor-secundaria)" }}>Marcação confirmada</p>
+        <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--cor)" }}>Marcação confirmada</p>
         <p className="truncate text-sm font-semibold">{m.servico}</p>
         <p className="truncate text-sm text-mute first-letter:uppercase">{quando}</p>
       </div>
