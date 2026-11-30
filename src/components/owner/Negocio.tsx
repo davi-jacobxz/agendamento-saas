@@ -47,7 +47,6 @@ export function Negocio({ dados, recarregar }: Props) {
   const [copiado, setCopiado] = useState(false);
 
   const contraste = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(cor) ? cor : "#000000");
-  const contrasteSecundaria = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000");
   const fraco = contraste < 4.5, ilegivel = contraste < 3;
   const link = `${location.origin}/${n.slug}`;
 
@@ -111,8 +110,8 @@ export function Negocio({ dados, recarregar }: Props) {
             <input id="n-cor-sec" type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-line bg-white p-1" value={/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000"} onChange={(e) => setCorSecundaria(e.target.value)} />
             <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold" style={{ backgroundColor: corSecundaria, color: readableTextColor(corSecundaria) }}>Prévia</span>
           </div>
-          <p className={`mt-1 text-sm font-medium ${secundariaIlegivel ? "text-brick" : "text-moss"}`}>
-            {"Pode escolher qualquer cor. O sistema ajusta automaticamente a cor do texto para manter a leitura. Altera apenas os botões e detalhes do painel administrativo."}
+          <p className="mt-1 text-sm font-medium text-moss">
+            Pode escolher qualquer cor. O sistema ajusta automaticamente a cor do texto para manter a leitura. Altera apenas os botões e detalhes do painel administrativo.
           </p>
         </div>
         <div><label htmlFor="n-bv" className="label">Texto de boas-vindas</label><textarea id="n-bv" rows={3} className="field !py-2" value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} /></div>
