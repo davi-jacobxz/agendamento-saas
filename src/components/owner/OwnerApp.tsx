@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "../../lib/supabase";
 import { erroDono, listarHorarios, listarLigacoes, listarProfissionais, listarServicos, meuNegocio } from "../../lib/ownerApi";
 import { fmtDate } from "../../lib/format";
@@ -53,7 +53,7 @@ export function OwnerApp() {
   const props = { dados, recarregar: carregar };
 
   return (
-    <div className="mx-auto min-h-screen max-w-3xl px-4 pb-28">
+    <div className="admin-theme mx-auto min-h-screen max-w-3xl px-4 pb-28" style={{ "--admin-cor": dados.negocio.secondary_color } as CSSProperties}>
       <header className="flex items-center justify-between gap-3 py-4">
         <h1 className="min-w-0 truncate text-xl font-bold tracking-tight">{dados.negocio.name}</h1>
         <button type="button" aria-current={aba === "conta" ? "page" : undefined} className={`btn-sm ${aba === "conta" ? "btn-primary" : "btn-ghost"}`} onClick={() => setAba("conta")}>Conta</button>
