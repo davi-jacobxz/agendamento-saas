@@ -108,13 +108,13 @@ export function Negocio({ dados, recarregar }: Props) {
           </p>
         </div>
         <div>
-          <label htmlFor="n-cor-sec" className="label">Cor secundária (destaques da página)</label>
+          <label htmlFor="n-cor-sec" className="label">Cor dos botões e destaques do painel</label>
           <div className="flex items-center gap-3">
             <input id="n-cor-sec" type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-line bg-white p-1" value={/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000"} onChange={(e) => setCorSecundaria(e.target.value)} />
-            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold text-white" style={{ backgroundColor: corSecundaria }}>Destaques</span>
+            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold text-white" style={{ backgroundColor: corSecundaria }}>Prévia</span>
           </div>
           <p className={`mt-1 text-sm font-medium ${secundariaIlegivel ? "text-brick" : "text-moss"}`}>
-            {secundariaIlegivel ? "Cor demasiado clara: escolha uma cor mais escura para manter a leitura." : "Altera botões, seleção de horários e indicadores na página pública. O painel da proprietária mantém a cor original."}
+            {secundariaIlegivel ? "Cor demasiado clara: escolha uma cor mais escura para manter a leitura." : "Altera os botões e detalhes verdes do painel administrativo. A página pública de agendamento mantém a cor própria do negócio."}
           </p>
         </div>
         <div><label htmlFor="n-bv" className="label">Texto de boas-vindas</label><textarea id="n-bv" rows={3} className="field !py-2" value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} /></div>
