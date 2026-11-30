@@ -37,8 +37,10 @@ dialog::backdrop { background: rgba(20, 33, 31, 0.55); }
 .admin-theme :focus-visible { outline-color: var(--admin-cor); }
 .admin-theme .btn-primary,
 .admin-theme .bg-moss { background-color: var(--admin-cor) !important; }
+.admin-theme .btn-primary { color: var(--admin-cor-text, #fff) !important; }
 .admin-theme .btn-primary:hover:not(:disabled) { filter: brightness(0.92); }
 .admin-theme .text-moss { color: var(--admin-cor) !important; }
+.admin-theme .bg-moss { color: var(--admin-cor-text, #fff) !important; }
 .admin-theme .border-moss { border-color: var(--admin-cor) !important; }
 .admin-theme input[type="checkbox"],
 .admin-theme [class~="accent-[#2F5D50]"] { accent-color: var(--admin-cor) !important; }
