@@ -129,6 +129,14 @@ export function contrastWithWhite(hex: string): number {
   return 1.05 / (L + 0.05);
 }
 
+/** Escolhe branco ou escuro conforme o maior contraste WCAG com a cor de fundo. */
+export function readableTextColor(hex: string): "#ffffff" | "#14211f" {
+  const white = contrastWithWhite(hex);
+  const luminance = 1.05 / white - 0.05;
+  const dark = (luminance + 0.05) / 0.05;
+  return white >= dark ? "#ffffff" : "#14211f";
+}
+
 /** 45 → "45 min"; 120 → "2 h"; 150 → "2 h 30 min". */
 export function fmtDuracao(min: number): string {
   if (min < 60) return `${min} min`;
