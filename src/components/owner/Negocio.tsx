@@ -9,6 +9,7 @@ import { MENSAGEM_WHATSAPP_PADRAO, VARIAVEIS_WHATSAPP, montarMensagemWhatsApp } 
 const schema = z.object({
   name: z.string().trim().min(2, "O nome precisa de pelo menos 2 letras.").max(80, "O nome pode ter no máximo 80 letras."),
   primary_color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Escolha uma cor válida."),
+  secondary_color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Escolha uma cor secundária válida."),
   welcome_text: z.string().trim().max(500, "O texto de boas-vindas pode ter no máximo 500 caracteres."),
   address: z.string().trim().max(200, "A morada pode ter no máximo 200 caracteres."),
   instagram: z.string().trim().regex(/^$|^[A-Za-z0-9._]{1,30}$/, "O Instagram deve ser só o nome de utilizador (ex.: studio.ana)."),
@@ -29,6 +30,7 @@ export function Negocio({ dados, recarregar }: Props) {
   const n = dados.negocio;
   const [nome, setNome] = useState(n.name);
   const [cor, setCor] = useState(n.primary_color);
+  const [corSecundaria, setCorSecundaria] = useState(n.secondary_color);
   const [boasVindas, setBoasVindas] = useState(n.welcome_text ?? "");
   const [morada, setMorada] = useState(n.address ?? "");
   const [insta, setInsta] = useState(n.instagram ?? "");
@@ -45,21 +47,24 @@ export function Negocio({ dados, recarregar }: Props) {
   const [copiado, setCopiado] = useState(false);
 
   const contraste = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(cor) ? cor : "#000000");
+  const contrasteSecundaria = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000");
   const fraco = contraste < 4.5, ilegivel = contraste < 3;
+  const secundariaIlegivel = contrasteSecundaria < 3;
   const link = `${location.origin}/${n.slug}`;
 
   async function submeter(e: FormEvent) {
     e.preventDefault(); setErro(null); setOk(false);
-    const r = schema.safeParse({ name: nome, primary_color: cor, welcome_text: boasVindas, address: morada, instagram: insta.replace(/^@/, ""), professional_label: rotulo, confirmation_message: msgFinal, whatsapp_message: msgZap });
+    const r = schema.safeParse({ name: nome, primary_color: cor, secondary_color: corSecundaria, welcome_text: boasVindas, address: morada, instagram: insta.replace(/^@/, ""), professional_label: rotulo, confirmation_message: msgFinal, whatsapp_message: msgZap });
     if (!r.success) { setErro(r.error.issues[0].message); return; }
     let whatsapp: string | null = null;
     if (zap.trim()) { whatsapp = normalizePhone(zap); if (!whatsapp) { setErro("Número de WhatsApp inválido. Ex.: 912 345 678."); return; } }
     if (ilegivel) { setErro("A cor principal é demasiado clara: o texto branco dos botões não se lê. Escolha uma cor mais escura."); return; }
+    if (secundariaIlegivel) { setErro("A cor secundária é demasiado clara: os destaques com texto branco não se leem. Escolha uma cor mais escura."); return; }
     setA(true);
     const novos: string[] = [];
     try {
       const patch: NegocioEditavel = {
-        name: r.data.name, primary_color: r.data.primary_color.toLowerCase(),
+        name: r.data.name, primary_color: r.data.primary_color.toLowerCase(), secondary_color: r.data.secondary_color.toLowerCase(),
         welcome_text: r.data.welcome_text || null, address: r.data.address || null, instagram: r.data.instagram || null,
         whatsapp, professional_label: r.data.professional_label, confirmation_message: r.data.confirmation_message || null, whatsapp_message: r.data.whatsapp_message || null,
         min_notice_minutes: antMin, max_advance_days: antMax, slot_interval_minutes: passo,
@@ -100,6 +105,16 @@ export function Negocio({ dados, recarregar }: Props) {
           </div>
           <p className={`mt-1 text-sm font-medium ${ilegivel ? "text-brick" : fraco ? "text-brass" : "text-moss"}`}>
             Contraste {contraste.toFixed(1).replace(".", ",")}:1 — {ilegivel ? "o texto não se lê; escolha uma cor mais escura" : fraco ? "fraco; recomendado pelo menos 4,5:1" : "bom"}
+          </p>
+        </div>
+        <div>
+          <label htmlFor="n-cor-sec" className="label">Cor secundária (destaques da página)</label>
+          <div className="flex items-center gap-3">
+            <input id="n-cor-sec" type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-line bg-white p-1" value={/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000"} onChange={(e) => setCorSecundaria(e.target.value)} />
+            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold text-white" style={{ backgroundColor: corSecundaria }}>Destaques</span>
+          </div>
+          <p className={`mt-1 text-sm font-medium ${secundariaIlegivel ? "text-brick" : "text-moss"}`}>
+            {secundariaIlegivel ? "Cor demasiado clara: escolha uma cor mais escura para manter a leitura." : "Altera botões, seleção de horários e indicadores na página pública. O painel da proprietária mantém a cor original."}
           </p>
         </div>
         <div><label htmlFor="n-bv" className="label">Texto de boas-vindas</label><textarea id="n-bv" rows={3} className="field !py-2" value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} /></div>
