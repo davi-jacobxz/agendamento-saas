@@ -53,7 +53,7 @@ export function OwnerApp() {
   const props = { dados, recarregar: carregar };
 
   return (
-    <div className="admin-theme mx-auto min-h-screen max-w-3xl px-4 pb-28" style={{ "--admin-cor": dados.negocio.secondary_color, "--admin-cor-text": readableTextColor(dados.negocio.secondary_color), "--admin-cor-legivel": contrastWithWhite(dados.negocio.secondary_color) >= 4.5 ? dados.negocio.secondary_color : "#14211f" } as CSSProperties}>
+    <div className="admin-theme mx-auto min-h-screen max-w-3xl px-4 pb-28" style={{ "--admin-cor": dados.negocio.secondary_color, "--admin-texto": dados.negocio.text_color ?? "#14211f", "--admin-cor-text": readableTextColor(dados.negocio.secondary_color), "--admin-cor-legivel": contrastWithWhite(dados.negocio.secondary_color) >= 4.5 ? dados.negocio.secondary_color : "#14211f" } as CSSProperties}>
       <header className="flex items-center justify-between gap-3 py-4">
         <h1 className="min-w-0 truncate text-xl font-bold tracking-tight">{dados.negocio.name}</h1>
         <button type="button" aria-current={aba === "conta" ? "page" : undefined} className={`btn-sm ${aba === "conta" ? "btn-primary" : "btn-ghost"}`} onClick={() => setAba("conta")}>Conta</button>
