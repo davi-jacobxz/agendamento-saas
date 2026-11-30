@@ -32,7 +32,7 @@ export default function PaginaPublica({ slug }: { slug: string }) {
   if (!c.disponivel) return <Centro><h1 className="text-2xl font-bold">Serviço indisponível</h1><p className="mt-2 text-mute">De momento não é possível fazer marcações aqui.</p></Centro>;
 
   const { negocio, servicos, profissionais } = c;
-  const estilo = { "--cor": negocio.cor_principal, "--cor-secundaria": negocio.cor_secundaria } as CSSProperties;
+  const estilo = { "--cor": negocio.cor_principal } as CSSProperties;
   const candidatos = servico ? profissionais.filter((p) => p.servicos.includes(servico.id)) : [];
   const profNome = profissionais.length > 1 && profId ? profissionais.find((p) => p.id === profId)?.nome ?? null : null;
   const logo = urlImagemPublica(negocio.logo_path), capa = urlImagemPublica(negocio.cover_path);
@@ -81,7 +81,7 @@ export default function PaginaPublica({ slug }: { slug: string }) {
         {resultado && passo === "servico" && <BannerConfirmada r={resultado} onVer={() => setModalAberto(true)} />}
         <section className="cartao">
           <div className="flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={numero} aria-label={`Passo ${numero} de ${total}`}>
-            {Array.from({ length: total }, (_, i) => <span key={i} className="h-1.5 flex-1 rounded-full" style={{ backgroundColor: i < numero ? "var(--cor-secundaria)" : "#D3D9D1" }} />)}
+            {Array.from({ length: total }, (_, i) => <span key={i} className="h-1.5 flex-1 rounded-full" style={{ backgroundColor: i < numero ? "var(--cor)" : "#D3D9D1" }} />)}
           </div>
           <div className="mt-4 flex items-start justify-between gap-3">
             <div>
