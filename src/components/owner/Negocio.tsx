@@ -49,7 +49,6 @@ export function Negocio({ dados, recarregar }: Props) {
   const contraste = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(cor) ? cor : "#000000");
   const contrasteSecundaria = contrastWithWhite(/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000");
   const fraco = contraste < 4.5, ilegivel = contraste < 3;
-  const secundariaIlegivel = contrasteSecundaria < 3;
   const link = `${location.origin}/${n.slug}`;
 
   async function submeter(e: FormEvent) {
@@ -59,7 +58,6 @@ export function Negocio({ dados, recarregar }: Props) {
     let whatsapp: string | null = null;
     if (zap.trim()) { whatsapp = normalizePhone(zap); if (!whatsapp) { setErro("Número de WhatsApp inválido. Ex.: 912 345 678."); return; } }
     if (ilegivel) { setErro("A cor principal é demasiado clara: o texto branco dos botões não se lê. Escolha uma cor mais escura."); return; }
-    if (secundariaIlegivel) { setErro("A cor secundária é demasiado clara: os destaques com texto branco não se leem. Escolha uma cor mais escura."); return; }
     setA(true);
     const novos: string[] = [];
     try {
@@ -111,10 +109,10 @@ export function Negocio({ dados, recarregar }: Props) {
           <label htmlFor="n-cor-sec" className="label">Cor dos botões e destaques do painel</label>
           <div className="flex items-center gap-3">
             <input id="n-cor-sec" type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-line bg-white p-1" value={/^#[0-9a-fA-F]{6}$/.test(corSecundaria) ? corSecundaria : "#000000"} onChange={(e) => setCorSecundaria(e.target.value)} />
-            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold text-white" style={{ backgroundColor: corSecundaria }}>Prévia</span>
+            <span className="inline-flex min-h-[48px] items-center rounded-lg px-5 font-semibold" style={{ backgroundColor: corSecundaria, color: contrasteSecundaria >= 4.5 ? "#ffffff" : "#14211f" }}>Prévia</span>
           </div>
           <p className={`mt-1 text-sm font-medium ${secundariaIlegivel ? "text-brick" : "text-moss"}`}>
-            {secundariaIlegivel ? "Cor demasiado clara: escolha uma cor mais escura para manter a leitura." : "Altera os botões e detalhes verdes do painel administrativo. A página pública de agendamento mantém a cor própria do negócio."}
+            {"Pode escolher qualquer cor. O sistema ajusta automaticamente a cor do texto para manter a leitura. Altera apenas os botões e detalhes do painel administrativo."}
           </p>
         </div>
         <div><label htmlFor="n-bv" className="label">Texto de boas-vindas</label><textarea id="n-bv" rows={3} className="field !py-2" value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} /></div>
