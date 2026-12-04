@@ -7,10 +7,17 @@ import { addDaysToDateStr, fmtDayLong, fmtDuracao, fmtTime, lisbonDateInput, lis
 function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
   const telefone = normalizePhone(m.telefone ?? "");
   if (!telefone) return null;
+
+  const diaMarcacao = lisbonDateInput(m.inicio);
+  const hoje = todayLisbon();
+  const amanha = addDaysToDateStr(hoje, 1);
+  if (diaMarcacao !== hoje && diaMarcacao !== amanha) return null;
+
   const nome = m.nome_cliente?.trim();
-  const saudacao = nome ? `Olá, ${nome}!` : "Olá!";
-  const mensagem = `${saudacao} Passando para lembrar do seu agendamento de ${servico} no dia ${fmtDayLong(lisbonDateInput(m.inicio))}, às ${fmtTime(m.inicio)}. Esperamos por si!`;
-  return `https://wa.me/${telefone.replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+  const saudacao = nome ? \`Olá, \${nome}, tudo bem?\` : "Olá, tudo bem?";
+  const quando = diaMarcacao === hoje ? "hoje" : "amanhã";
+  const mensagem = \`\${saudacao} Passando para lembrar do seu agendamento de \${servico} \${quando}, às \${fmtTime(m.inicio)}. Esperamos por si!\`;
+  return \`https://wa.me/\${telefone.replace(/\D/g, "")}?text=\${encodeURIComponent(mensagem)}\`;
 }
 
 export function Agenda({ dados, recarregar }: Props) {
