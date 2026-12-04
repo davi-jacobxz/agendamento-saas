@@ -4,6 +4,22 @@ import { Modal } from "../Modal";
 import { cancelarMarcacao, erroDono, listarMarcacoes, marcarManual, type Marcacao } from "../../lib/ownerApi";
 import { addDaysToDateStr, fmtDayLong, fmtDuracao, fmtTime, lisbonDateInput, lisbonToIso, mondayOf, normalizePhone, startOfDayLisbon, todayLisbon } from "../../lib/format";
 
+function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
+  const telefone = normalizePhone(m.telefone ?? "");
+  if (!telefone) return null;
+
+  const diaMarcacao = lisbonDateInput(m.inicio);
+  const hoje = todayLisbon();
+  const amanha = addDaysToDateStr(hoje, 1);
+  if (diaMarcacao !== hoje && diaMarcacao !== amanha) return null;
+
+  const nome = m.nome_cliente?.trim();
+  const saudacao = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
+  const quando = diaMarcacao === hoje ? "hoje" : "amanhã";
+  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " " + quando + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
+  return "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem);
+}
+
 export function Agenda({ dados, recarregar }: Props) {
   const [vista, setVista] = useState<"dia" | "semana">("dia");
   const [data, setData] = useState(todayLisbon());
@@ -100,13 +116,29 @@ export function Agenda({ dados, recarregar }: Props) {
                         </div>
                       </div>
                       <p className="mt-1 font-semibold">{nomeServ(m.service_id)}{varios && <span className="font-normal text-mute"> · {nomeProf(m.professional_id)}</span>}</p>
-                      <p className="mt-1">{m.nome_cliente ?? "Cliente anonimizada"}</p>
-                      {m.telefone && (
-                        <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
-                          <a className="flex min-h-[44px] items-center font-mono underline" href={`tel:${m.telefone}`}>{m.telefone}</a>
-                          <a className="flex min-h-[44px] items-center font-semibold text-moss underline" href={`https://wa.me/${m.telefone.replace("+", "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
-                        </p>
-                      )}
+                      <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p>{m.nome_cliente ?? "Cliente anonimizada"}</p>
+                          {m.telefone && (
+                            <a className="mt-1 inline-flex min-h-[40px] items-center font-mono text-sm underline" href={`tel:${m.telefone}`}>{m.telefone}</a>
+                          )}
+                        </div>
+                        {m.status === "confirmado" && new Date(m.fim) > new Date() && linkLembreteWhatsApp(m, nomeServ(m.service_id)) && (
+                          <a
+                            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-moss px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:self-center"
+                            href={linkLembreteWhatsApp(m, nomeServ(m.service_id))!}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Enviar lembrete para ${m.nome_cliente ?? "cliente"} pelo WhatsApp`}
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                              <path d="M21 11.5a8.5 8.5 0 0 1-12.9 7.3L3 20l1.2-4.7A8.5 8.5 0 1 1 21 11.5Z" />
+                              <path d="M8.5 9.2c.4 2.2 2.1 3.9 4.3 4.3l1.2-1.2 2 1c-.2 1.1-1.1 1.8-2.2 1.8-3.8-.3-6.9-3.4-7.2-7.2 0-1.1.7-2 1.8-2.2l1 2-1 1.5Z" />
+                            </svg>
+                            Enviar lembrete
+                          </a>
+                        )}
+                      </div>
                       {m.status === "confirmado" && new Date(m.fim) > new Date() && (
                         <button type="button" className="btn-ghost btn-sm mt-2 text-brick" onClick={() => setACancelar(m)}>Cancelar marcação</button>
                       )}
