@@ -4,6 +4,15 @@ import { Modal } from "../Modal";
 import { cancelarMarcacao, erroDono, listarMarcacoes, marcarManual, type Marcacao } from "../../lib/ownerApi";
 import { addDaysToDateStr, fmtDayLong, fmtDuracao, fmtTime, lisbonDateInput, lisbonToIso, mondayOf, normalizePhone, startOfDayLisbon, todayLisbon } from "../../lib/format";
 
+function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
+  const telefone = normalizePhone(m.telefone ?? "");
+  if (!telefone) return null;
+  const nome = m.nome_cliente?.trim();
+  const saudacao = nome ? `Olá, ${nome}!` : "Olá!";
+  const mensagem = `${saudacao} Passando para lembrar do seu agendamento de ${servico} no dia ${fmtDayLong(lisbonDateInput(m.inicio))}, às ${fmtTime(m.inicio)}. Esperamos por si!`;
+  return `https://wa.me/${telefone.replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+}
+
 export function Agenda({ dados, recarregar }: Props) {
   const [vista, setVista] = useState<"dia" | "semana">("dia");
   const [data, setData] = useState(todayLisbon());
@@ -39,15 +48,6 @@ export function Agenda({ dados, recarregar }: Props) {
     for (const m of visiveis) g.get(lisbonDateInput(m.inicio))?.push(m);
     return [...g.entries()];
   }, [visiveis, inicio, dias]);
-
-function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
-  const telefone = normalizePhone(m.telefone ?? "");
-  if (!telefone) return null;
-  const nome = m.nome_cliente?.trim();
-  const saudacao = nome ? `Olá, ${nome}!` : "Olá!";
-  const mensagem = `${saudacao} Passando para lembrar do seu agendamento de ${servico} no dia ${fmtDayLong(lisbonDateInput(m.inicio))}, às ${fmtTime(m.inicio)}. Esperamos por si!`;
-  return `https://wa.me/${telefone.replace(/\\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
-}
 
   const passo = (n: number) => setData(addDaysToDateStr(data, n * (vista === "dia" ? 1 : 7)));
   const titulo = vista === "dia" ? fmtDayLong(data) : `${fmtDayLong(inicio)} – ${fmtDayLong(addDaysToDateStr(inicio, 6))}`;
@@ -116,7 +116,7 @@ function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
                             <a className="mt-1 inline-flex min-h-[40px] items-center font-mono text-sm underline" href={`tel:${m.telefone}`}>{m.telefone}</a>
                           )}
                         </div>
-                        {linkLembreteWhatsApp(m, nomeServ(m.service_id)) && (
+                        {m.status === "confirmado" && new Date(m.fim) > new Date() && linkLembreteWhatsApp(m, nomeServ(m.service_id)) && (
                           <a
                             className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-moss px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:self-center"
                             href={linkLembreteWhatsApp(m, nomeServ(m.service_id))!}
