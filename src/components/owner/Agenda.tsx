@@ -14,10 +14,10 @@ function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
   if (diaMarcacao !== hoje && diaMarcacao !== amanha) return null;
 
   const nome = m.nome_cliente?.trim();
-  const saudacao = nome ? \`Olá, \${nome}, tudo bem?\` : "Olá, tudo bem?";
+  const saudacao = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
   const quando = diaMarcacao === hoje ? "hoje" : "amanhã";
-  const mensagem = \`\${saudacao} Passando para lembrar do seu agendamento de \${servico} \${quando}, às \${fmtTime(m.inicio)}. Esperamos por si!\`;
-  return \`https://wa.me/\${telefone.replace(/\D/g, "")}?text=\${encodeURIComponent(mensagem)}\`;
+  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " " + quando + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
+  return "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem);
 }
 
 export function Agenda({ dados, recarregar }: Props) {
