@@ -58,7 +58,7 @@ export default function PaginaPublica({ slug }: { slug: string }) {
   return (
     <div style={estilo} className="min-h-screen bg-porcelain">
       <header>
-        <div className="relative h-32 overflow-hidden sm:h-44" style={{ backgroundColor: "var(--cor)" }}>
+        <div className="relative h-48 overflow-hidden sm:h-64" style={{ backgroundColor: "var(--cor)" }}>
           {capa && <img src={capa} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(135deg, rgba(255,255,255,0.16), rgba(0,0,0,0.28))" }} />
         </div>
