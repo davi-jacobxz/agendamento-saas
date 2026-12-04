@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { definirBloqueio, listarNegocios, mensagemErro, type Negocio, type NegocioCriado } from "../lib/api";
+import { definirBloqueio, definirLembretesWhatsApp, listarNegocios, mensagemErro, type Negocio, type NegocioCriado } from "../lib/api";
 import { fmtDate } from "../lib/format";
 import { EstadoBadge } from "./Estado";
 import { NovoNegocioModal } from "./NovoNegocioModal";
@@ -21,6 +21,7 @@ export function NegociosTab() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
+  const [aAlternarLembretes, setAAlternarLembretes] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     try { setLista(await listarNegocios()); setErro(null); }
@@ -36,6 +37,20 @@ export function NegociosTab() {
     finally { setAGuardar(false); }
   }
 
+  async function alternarLembretes(negocio: Negocio) {
+    const ativar = !negocio.whatsapp_reminders_enabled;
+    setAAlternarLembretes(negocio.id); setErroAcao(null); setAviso(null);
+    try {
+      await definirLembretesWhatsApp(negocio.id, ativar);
+      setAviso("Lembretes pelo WhatsApp " + (ativar ? "ativados" : "desativados") + " para " + negocio.name + ".");
+      await carregar();
+    } catch (e) {
+      setErroAcao(mensagemErro(e));
+    } finally {
+      setAAlternarLembretes(null);
+    }
+  }
+
   const indisponiveis = lista?.filter((n) => !n.disponivel).length ?? 0;
 
   return (
@@ -48,6 +63,7 @@ export function NegociosTab() {
       </div>
 
       {aviso && <p role="status" className="mt-4 rounded-lg bg-moss/10 px-4 py-3 font-semibold text-moss">{aviso}</p>}
+      {erroAcao && <p role="alert" className="mt-4 rounded-lg border border-brick/30 bg-brick/5 p-3 font-semibold text-brick">{erroAcao}</p>}
 
       {erro && (
         <div role="alert" className="mt-4 rounded-lg border border-brick/30 bg-brick/5 p-4">
@@ -80,6 +96,24 @@ export function NegociosTab() {
                 <div><dt className="text-mute">Pago até</dt><dd className="font-semibold">{fmtDate(n.paid_until)}</dd></div>
                 <div><dt className="text-mute">Marcações</dt><dd className="font-semibold">{n.total_marcacoes}</dd></div>
               </dl>
+              <div className="mt-3 rounded-lg border border-line bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">Lembretes automáticos pelo WhatsApp</p>
+                    <p className="text-sm text-mute">{n.whatsapp_reminders_enabled ? "Ativados para esta empresa" : "Desativados para esta empresa"}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className={n.whatsapp_reminders_enabled ? "btn-ghost btn-sm text-brick" : "btn-primary btn-sm"}
+                    disabled={aAlternarLembretes === n.id}
+                    aria-pressed={n.whatsapp_reminders_enabled}
+                    onClick={() => void alternarLembretes(n)}
+                  >
+                    {aAlternarLembretes === n.id ? "A guardar…" : n.whatsapp_reminders_enabled ? "Desativar" : "Ativar"}
+                  </button>
+                </div>
+                <p className="mt-2 text-xs text-mute">Quando ativados e a integração estiver configurada, a cliente recebe um único lembrete às 07:00 no dia do agendamento.</p>
+              </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setPagoAte(n)}>Alterar “pago até”</button>
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setSuporte(n.id)}>Ver (suporte)</button>
