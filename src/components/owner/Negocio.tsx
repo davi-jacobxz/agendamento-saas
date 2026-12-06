@@ -21,7 +21,7 @@ const schema = z.object({
 
 const MIN_NOTICE: [number, string][] = [[0, "Sem antecedência"], [30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [240, "4 horas"], [720, "12 horas"], [1440, "1 dia"], [2880, "2 dias"]];
 const MAX_ADV: [number, string][] = [[7, "1 semana"], [14, "2 semanas"], [30, "1 mês"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"]];
-const SLOTS = [5, 10, 15, 20, 30, 45, 60, 75, 90, 100];
+const SLOTS = Array.from({ length: 36 }, (_, i) => (i + 1) * 5); // 5 a 180 minutos, em passos de 5
 
 function opcoes<T extends number>(lista: [T, string][], atual: T): [T, string][] {
   return lista.some(([v]) => v === atual) ? lista : [...lista, [atual, `${atual} (valor atual)`]].sort((a, b) => (a[0] as number) - (b[0] as number)) as [T, string][];
@@ -43,6 +43,7 @@ export function Negocio({ dados, recarregar }: Props) {
   const [antMin, setAntMin] = useState(n.min_notice_minutes);
   const [antMax, setAntMax] = useState(n.max_advance_days);
   const [passo, setPasso] = useState(n.slot_interval_minutes);
+  const [descanso, setDescanso] = useState(n.buffer_minutes ?? 0);
   const [logo, setLogo] = useState<File | null>(null); const [logoRem, setLogoRem] = useState(false);
   const [capa, setCapa] = useState<File | null>(null); const [capaRem, setCapaRem] = useState(false);
   const [erro, setErro] = useState<string | null>(null); const [ok, setOk] = useState(false); const [a, setA] = useState(false);
@@ -66,7 +67,7 @@ export function Negocio({ dados, recarregar }: Props) {
         name: r.data.name, primary_color: r.data.primary_color.toLowerCase(), secondary_color: r.data.secondary_color.toLowerCase(), text_color: r.data.text_color.toLowerCase(),
         welcome_text: r.data.welcome_text || null, address: r.data.address || null, instagram: r.data.instagram || null,
         whatsapp, professional_label: r.data.professional_label, confirmation_message: r.data.confirmation_message || null, whatsapp_message: r.data.whatsapp_message || null,
-        min_notice_minutes: antMin, max_advance_days: antMax, slot_interval_minutes: passo,
+        min_notice_minutes: antMin, max_advance_days: antMax, slot_interval_minutes: passo, buffer_minutes: descanso,
       };
       if (logo) { const p = await enviarImagem(n.id, "logo", logo); novos.push(p); patch.logo_path = p; } else if (logoRem) patch.logo_path = null;
       if (capa) { const p = await enviarImagem(n.id, "capa", capa); novos.push(p); patch.cover_path = p; } else if (capaRem) patch.cover_path = null;
@@ -154,8 +155,9 @@ export function Negocio({ dados, recarregar }: Props) {
         <h2 className="text-lg font-bold">Regras de marcação</h2>
         <div><label htmlFor="n-am" className="label">Antecedência mínima</label><select id="n-am" className="field" value={antMin} onChange={(e) => setAntMin(Number(e.target.value))}>{opcoes(MIN_NOTICE, antMin).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select><p className="hint">Quanto tempo antes a cliente tem de marcar.</p></div>
         <div><label htmlFor="n-aM" className="label">Antecedência máxima</label><select id="n-aM" className="field" value={antMax} onChange={(e) => setAntMax(Number(e.target.value))}>{opcoes(MAX_ADV, antMax).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select><p className="hint">Até onde no futuro se pode marcar.</p></div>
-        <div><label htmlFor="n-ps" className="label">Intervalo entre horários</label><select id="n-ps" className="field" value={passo} onChange={(e) => setPasso(Number(e.target.value))}>{SLOTS.map((v) => <option key={v} value={v}>{v >= 60 ? `${Math.floor(v / 60)} h${v % 60 ? ` ${v % 60} min` : ""}` : `${v} minutos`}</option>)}</select><p className="hint">Define de quanto em quanto tempo aparecem opções de início. Com 30 minutos, a grade fica 09:00, 09:30, 10:00… O sistema calcula o fim pela duração do serviço e bloqueia os horários ocupados. Ex.: um serviço de 2h30 marcado às 13:00 termina às 15:30.</p></div>
-        <p className="hint">O intervalo entre clientes define-se em cada serviço (separador “Serviços”). O horário de funcionamento define-se por profissional, no separador “Equipa”.</p>
+        <div><label htmlFor="n-ps" className="label">Intervalo entre horários</label><select id="n-ps" className="field" value={passo} onChange={(e) => setPasso(Number(e.target.value))}>{SLOTS.map((v) => <option key={v} value={v}>{v >= 60 ? `${Math.floor(v / 60)} h${v % 60 ? ` ${v % 60} min` : ""}` : `${v} minutos`}</option>)}</select><p className="hint">Define de quanto em quanto tempo aparecem opções de início. Pode escolher de 5 em 5 minutos, entre 5 minutos e 3 horas. A duração do serviço determina o fim e os horários ocupados deixam de aparecer.</p></div>
+        <div><label htmlFor="n-descanso" className="label">Tempo de descanso</label><select id="n-descanso" className="field" value={descanso} onChange={(e) => setDescanso(Number(e.target.value))}>{opcoes([[0, "Sem descanso"], [5, "5 minutos"], [10, "10 minutos"], [15, "15 minutos"], [20, "20 minutos"], [25, "25 minutos"], [30, "30 minutos"], [40, "40 minutos"], [45, "45 minutos"], [50, "50 minutos"], [60, "1 hora"], [75, "1 hora e 15 minutos"], [90, "1 hora e 30 minutos"], [100, "1 hora e 40 minutos"], [120, "2 horas"]], descanso).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select><p className="hint">Tempo livre depois de cada atendimento. Ex.: com 20 minutos, um serviço que termina às 15:30 só permite o próximo atendimento a partir das 15:50. Pode usar 1 hora para criar uma pausa maior.</p></div>
+        <p className="hint">O descanso geral aplica-se a todos os serviços. Se um serviço tiver um intervalo próprio maior no separador “Serviços”, prevalece o maior dos dois. O horário de funcionamento define-se por profissional, no separador “Equipa”.</p>
       </section>
 
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-10 border-t border-line bg-porcelain/95 px-4 py-3 backdrop-blur">
