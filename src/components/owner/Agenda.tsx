@@ -147,7 +147,7 @@ export function Agenda({ dados, recarregar }: Props) {
       )}
 
       {nova && <NovaMarcacao dados={dados} dataInicial={data} onClose={() => setNova(false)} onFeito={(d) => { setNova(false); setData(d); void carregar(); void recarregar(); }} />}
-      {aCancelar && <CancelarModal m={aCancelar} nome={nomeServ(aCancelar.service_id)} onClose={() => setACancelar(null)} onFeito={() => { setACancelar(null); void carregar(); }} />}
+      {aCancelar && <CancelarModal m={aCancelar} nome={nomeServ(aCancelar.service_id)} onClose={() => setACancelar(null)} onFeito={() => { void carregar(); void recarregar(); }} />}
     </section>
   );
 }
@@ -157,16 +157,33 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
   const [a, setA] = useState(false);
   const [cancelada, setCancelada] = useState(false);
   const [mensagem, setMensagem] = useState(
-    "Olá, " + (m.nome_cliente?.trim() || "tudo bem") + ". Tivemos um imprevisto e precisamos cancelar a sua marcação de " + nome + " prevista para " + lisbonDateInput(m.inicio) + " às " + fmtTime(m.inicio) + ". Pedimos desculpa pelo incómodo. Por favor, fale connosco para encontrarmos um novo horário."
+    "Olá, " + (m.nome_cliente?.trim() || "tudo bem") + ". Por motivo de um imprevisto, precisamos cancelar o seu agendamento de " + nome + ", previsto para " + fmtDayLong(lisbonDateInput(m.inicio)) + " às " + fmtTime(m.inicio) + ". Pedimos sinceras desculpas pelo transtorno e agradecemos a sua compreensão. Se desejar, estamos à disposição para combinar um novo horário."
   );
   const telefone = normalizePhone(m.telefone ?? "");
   const linkAviso = telefone
     ? "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem)
     : null;
   async function ok() {
+    // Abrir uma aba vazia ainda durante o clique do utilizador evita o bloqueio de pop-ups
+    // no Safari/iPhone. O WhatsApp só é aberto depois de o banco confirmar o cancelamento.
+    const abaWhatsApp = linkAviso ? window.open("about:blank", "_blank") : null;
     setA(true); setErro(null);
-    try { await cancelarMarcacao(m.id); setCancelada(true); onFeito(); }
-    catch (e) { setErro(erroDono(e)); } finally { setA(false); }
+    try {
+      await cancelarMarcacao(m.id);
+      setCancelada(true);
+      onFeito();
+      if (abaWhatsApp && linkAviso) {
+        abaWhatsApp.location.href = linkAviso;
+        onClose();
+      } else if (abaWhatsApp) {
+        abaWhatsApp.close();
+      }
+    } catch (e) {
+      if (abaWhatsApp) abaWhatsApp.close();
+      setErro(erroDono(e));
+    } finally {
+      setA(false);
+    }
   }
   return (
     <Modal titulo="Cancelar marcação" onClose={onClose}>
@@ -182,7 +199,7 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
       ) : (
         <>
           <p className="font-semibold text-moss">Marcação cancelada.</p>
-          <p className="mt-2 text-sm text-mute">Edite a mensagem se quiser e abra o WhatsApp para avisar a cliente.</p>
+          <p className="mt-2 text-sm text-mute">A marcação foi cancelada. Se o WhatsApp não abriu automaticamente, toque no botão abaixo para avisar a cliente.</p>
           <label className="label mt-4" htmlFor="aviso-cancelamento">Mensagem para a cliente</label>
           <textarea id="aviso-cancelamento" className="field min-h-32" value={mensagem} onChange={(e) => setMensagem(e.target.value)} />
           {linkAviso ? (
