@@ -164,22 +164,18 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
     ? "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem)
     : null;
   async function ok() {
-    // Abrir uma aba vazia ainda durante o clique do utilizador evita o bloqueio de pop-ups
-    // no Safari/iPhone. O WhatsApp só é aberto depois de o banco confirmar o cancelamento.
-    const abaWhatsApp = linkAviso ? window.open("about:blank", "_blank") : null;
     setA(true); setErro(null);
     try {
+      // Só abre o WhatsApp depois de o Supabase confirmar o cancelamento.
+      // A navegação na mesma aba evita a página about:blank no Safari/iPhone.
       await cancelarMarcacao(m.id);
       setCancelada(true);
       onFeito();
-      if (abaWhatsApp && linkAviso) {
-        abaWhatsApp.location.href = linkAviso;
+      if (linkAviso) {
         onClose();
-      } else if (abaWhatsApp) {
-        abaWhatsApp.close();
+        window.location.assign(linkAviso);
       }
     } catch (e) {
-      if (abaWhatsApp) abaWhatsApp.close();
       setErro(erroDono(e));
     } finally {
       setA(false);
@@ -203,7 +199,7 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
           <label className="label mt-4" htmlFor="aviso-cancelamento">Mensagem para a cliente</label>
           <textarea id="aviso-cancelamento" className="field min-h-32" value={mensagem} onChange={(e) => setMensagem(e.target.value)} />
           {linkAviso ? (
-            <a className="btn-primary mt-4 flex w-full items-center justify-center" href={linkAviso} target="_blank" rel="noreferrer">Abrir WhatsApp e enviar aviso</a>
+            <a className="btn-primary mt-4 flex w-full items-center justify-center" href={linkAviso}>Abrir WhatsApp e enviar aviso</a>
           ) : <p className="err mt-3">Esta marcação não tem um telefone válido para WhatsApp.</p>}
           <button type="button" className="btn-ghost mt-3 w-full" onClick={onClose}>Concluir</button>
         </>
