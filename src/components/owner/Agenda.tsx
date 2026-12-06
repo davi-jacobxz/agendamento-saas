@@ -9,14 +9,9 @@ function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
   if (!telefone) return null;
 
   const diaMarcacao = lisbonDateInput(m.inicio);
-  const hoje = todayLisbon();
-  const amanha = addDaysToDateStr(hoje, 1);
-  if (diaMarcacao !== hoje && diaMarcacao !== amanha) return null;
-
   const nome = m.nome_cliente?.trim();
   const saudacao = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
-  const quando = diaMarcacao === hoje ? "hoje" : "amanhã";
-  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " " + quando + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
+  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " no dia " + diaMarcacao + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
   return "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem);
 }
 
@@ -123,7 +118,7 @@ export function Agenda({ dados, recarregar }: Props) {
                             <a className="mt-1 inline-flex min-h-[40px] items-center font-mono text-sm underline" href={`tel:${m.telefone}`}>{m.telefone}</a>
                           )}
                         </div>
-                        {m.status === "confirmado" && new Date(m.fim) > new Date() && linkLembreteWhatsApp(m, nomeServ(m.service_id)) && (
+                        {m.status === "confirmado" && linkLembreteWhatsApp(m, nomeServ(m.service_id)) && (
                           <a
                             className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-moss px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss sm:self-center"
                             href={linkLembreteWhatsApp(m, nomeServ(m.service_id))!}
@@ -139,7 +134,7 @@ export function Agenda({ dados, recarregar }: Props) {
                           </a>
                         )}
                       </div>
-                      {m.status === "confirmado" && new Date(m.fim) > new Date() && (
+                      {m.status === "confirmado" && (
                         <button type="button" className="btn-ghost btn-sm mt-2 text-brick" onClick={() => setACancelar(m)}>Cancelar marcação</button>
                       )}
                     </li>
@@ -158,19 +153,44 @@ export function Agenda({ dados, recarregar }: Props) {
 }
 
 function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: string; onClose: () => void; onFeito: () => void }) {
-  const [erro, setErro] = useState<string | null>(null); const [a, setA] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [a, setA] = useState(false);
+  const [cancelada, setCancelada] = useState(false);
+  const [mensagem, setMensagem] = useState(
+    "Olá, " + (m.nome_cliente?.trim() || "tudo bem") + ". Tivemos um imprevisto e precisamos cancelar a sua marcação de " + nome + " prevista para " + lisbonDateInput(m.inicio) + " às " + fmtTime(m.inicio) + ". Pedimos desculpa pelo incómodo. Por favor, fale connosco para encontrarmos um novo horário."
+  );
+  const telefone = normalizePhone(m.telefone ?? "");
+  const linkAviso = telefone
+    ? "https://wa.me/" + telefone.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensagem)
+    : null;
   async function ok() {
     setA(true); setErro(null);
-    try { await cancelarMarcacao(m.id); onFeito(); } catch (e) { setErro(erroDono(e)); } finally { setA(false); }
+    try { await cancelarMarcacao(m.id); setCancelada(true); onFeito(); }
+    catch (e) { setErro(erroDono(e)); } finally { setA(false); }
   }
   return (
     <Modal titulo="Cancelar marcação" onClose={onClose}>
-      <p>Cancelar <strong>{nome}</strong> de {m.nome_cliente ?? "cliente"} às {fmtTime(m.inicio)}? O horário fica livre. A cliente não é avisada automaticamente.</p>
-      {erro && <p role="alert" className="err mt-3">{erro}</p>}
-      <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <button type="button" className="btn-ghost" onClick={onClose}>Manter</button>
-        <button type="button" className="btn-danger" disabled={a} onClick={() => void ok()}>{a ? "A cancelar…" : "Cancelar marcação"}</button>
-      </div>
+      {!cancelada ? (
+        <>
+          <p>Cancelar <strong>{nome}</strong> de {m.nome_cliente ?? "cliente"} às {fmtTime(m.inicio)}? O horário ficará livre. Depois poderá enviar um aviso personalizado à cliente.</p>
+          {erro && <p role="alert" className="err mt-3">{erro}</p>}
+          <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button type="button" className="btn-ghost" onClick={onClose}>Manter</button>
+            <button type="button" className="btn-danger" disabled={a} onClick={() => void ok()}>{a ? "A cancelar…" : "Confirmar cancelamento"}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="font-semibold text-moss">Marcação cancelada.</p>
+          <p className="mt-2 text-sm text-mute">Edite a mensagem se quiser e abra o WhatsApp para avisar a cliente.</p>
+          <label className="label mt-4" htmlFor="aviso-cancelamento">Mensagem para a cliente</label>
+          <textarea id="aviso-cancelamento" className="field min-h-32" value={mensagem} onChange={(e) => setMensagem(e.target.value)} />
+          {linkAviso ? (
+            <a className="btn-primary mt-4 flex w-full items-center justify-center" href={"https://wa.me/" + telefone.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensagem)} target="_blank" rel="noreferrer">Abrir WhatsApp e enviar aviso</a>
+          ) : <p className="err mt-3">Esta marcação não tem um telefone válido para WhatsApp.</p>}
+          <button type="button" className="btn-ghost mt-3 w-full" onClick={onClose}>Concluir</button>
+        </>
+      )}
     </Modal>
   );
 }
