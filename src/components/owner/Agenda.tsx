@@ -161,7 +161,7 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
   );
   const telefone = normalizePhone(m.telefone ?? "");
   const linkAviso = telefone
-    ? "https://wa.me/" + telefone.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensagem)
+    ? "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem)
     : null;
   async function ok() {
     setA(true); setErro(null);
@@ -186,7 +186,7 @@ function CancelarModal({ m, nome, onClose, onFeito }: { m: Marcacao; nome: strin
           <label className="label mt-4" htmlFor="aviso-cancelamento">Mensagem para a cliente</label>
           <textarea id="aviso-cancelamento" className="field min-h-32" value={mensagem} onChange={(e) => setMensagem(e.target.value)} />
           {linkAviso ? (
-            <a className="btn-primary mt-4 flex w-full items-center justify-center" href={"https://wa.me/" + telefone.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensagem)} target="_blank" rel="noreferrer">Abrir WhatsApp e enviar aviso</a>
+            <a className="btn-primary mt-4 flex w-full items-center justify-center" href={"https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem)} target="_blank" rel="noreferrer">Abrir WhatsApp e enviar aviso</a>
           ) : <p className="err mt-3">Esta marcação não tem um telefone válido para WhatsApp.</p>}
           <button type="button" className="btn-ghost mt-3 w-full" onClick={onClose}>Concluir</button>
         </>
