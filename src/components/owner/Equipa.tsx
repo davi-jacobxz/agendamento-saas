@@ -147,7 +147,7 @@ function ProfModal({ dados, prof, onClose, onFeito }: { dados: Props["dados"]; p
 
         <fieldset className="min-w-0">
           <legend className="label">Horário de trabalho</legend>
-          <p className="hint mb-3">Para uma pausa, use dois intervalos no mesmo dia (ex.: 09:00–13:00 e 14:00–18:00). Dia sem intervalos = folga.</p>
+          <p className="hint mb-3">Defina aqui o primeiro horário e o limite do expediente para cada dia. A grade respeita o intervalo configurado em “Negócio”; com 09:00–18:00 e intervalo de 1h40, o último início será 17:20. A duração do serviço pode terminar depois das 18:00. Para uma pausa, use dois intervalos no mesmo dia. Dia sem intervalos = folga.</p>
           <div className="mb-3 rounded-xl border border-line bg-white p-3">
             <p className="text-sm font-semibold">Definir rapidamente</p>
             <div className="mt-2 flex items-center gap-2">
