@@ -193,6 +193,7 @@ export function FormDados({ slug, negocio, servico, profNome, profId, dia, inici
         <p className="mt-0.5 first-letter:uppercase">{fmtDayLong(dia)}, às <strong>{fmtTime(inicio)}</strong></p>
         {profNome && <p className="text-sm text-mute">Com {profNome}</p>}
         <p className="mt-1 text-sm text-mute">{fmtDuracao(servico.duracao_minutos)}{servico.preco_cents > 0 ? ` · ${fmtEuros(servico.preco_cents)}` : ""}</p>
+        <p className="text-sm font-semibold text-mute">Termina às {fmtTime(new Date(new Date(inicio).getTime() + servico.duracao_minutos * 60_000).toISOString())}</p>
       </div>
       <div><label htmlFor="p-nome" className="label">O seu nome</label><input id="p-nome" className="field !min-h-[52px] !rounded-xl" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={100} /></div>
       <div><label htmlFor="p-tel" className="label">Telemóvel</label><input id="p-tel" type="tel" inputMode="tel" className="field !min-h-[52px] !rounded-xl" value={tel} onChange={(e) => setTel(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></div>
@@ -243,6 +244,7 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
         <div className="mt-5 rounded-xl border border-line bg-white p-4 text-left">
           <p className="text-lg font-bold">{m.servico}</p>
           <p className="mt-0.5 first-letter:uppercase">{quando}</p>
+          <p className="text-sm text-mute">Termina às {fmtTime(m.fim)}</p>
           {mostrarProf && m.profissional && <p className="text-sm text-mute">Com {m.profissional}</p>}
           <p className="mt-2 text-sm text-mute">{negocio.nome}{negocio.endereco ? ` · ${negocio.endereco}` : ""}</p>
         </div>
