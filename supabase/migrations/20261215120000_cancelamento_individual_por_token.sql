@@ -25,7 +25,7 @@ declare
   v_ip text;
   v_tel_key text;
   v_ip_key text;
-  v_result jsonb;
+  v_res jsonb;
   v_token text;
   v_appointment_id uuid;
 begin
@@ -65,24 +65,37 @@ begin
     insert into app_private.rate_events (bucket) values (v_ip_key);
   end if;
 
+  -- Mantém o limite global por negócio contra pedidos distribuídos.
+  if (select count(*) from app_private.rate_events
+      where bucket = 'bizok:' || b.id::text and created_at > now() - interval '1 hour') >= 40 then
+    return app_private.err('muitas_tentativas', 'Este negócio está a receber muitos pedidos. Tente novamente daqui a pouco.');
+  end if;
+
+  -- Mantém o limite de cinco marcações futuras por telefone e negócio.
+  if (select count(*) from public.appointments a
+      where a.business_id = b.id and a.telefone = v_tel and a.status = 'confirmado' and a.inicio > now()) >= 5 then
+    return app_private.err('limite_marcacoes', 'Já tem 5 marcações futuras neste negócio. Para marcar mais, contacte o negócio.');
+  end if;
+
   if random() < 0.02 then
     delete from app_private.rate_events where created_at < now() - interval '2 days';
   end if;
 
-  v_result := app_private.create_appointment(b, p_service_id, p_professional_id, p_inicio,
-                                              p_nome, v_tel, p_consentimento, false);
-  if coalesce((v_result->>'ok')::boolean, false) is not true then
-    return v_result;
+  v_res := app_private.create_appointment(b, p_service_id, p_professional_id, p_inicio,
+                                          p_nome, v_tel, p_consentimento, false);
+  if coalesce((v_res->>'ok')::boolean, false) then
+    insert into app_private.rate_events (bucket) values ('bizok:' || b.id::text);
+
+    v_appointment_id := (v_res->'marcacao'->>'id')::uuid;
+    v_token := encode(extensions.gen_random_bytes(32), 'hex');
+    insert into public.appointment_cancel_tokens (token_hash, appointment_id)
+    values (encode(sha256(convert_to(v_token, 'utf8')), 'hex'), v_appointment_id);
+
+    return v_res || jsonb_build_object('cancel_token', v_token);
   end if;
 
-  v_appointment_id := (v_result->'marcacao'->>'id')::uuid;
-  v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
-  insert into public.appointment_cancel_tokens (token_hash, appointment_id)
-  values (encode(sha256(convert_to(v_token, 'utf8')), 'hex'), v_appointment_id);
-
-  return v_result || jsonb_build_object('cancel_token', v_token);
+  return v_res;
 end $$;
-
 create or replace function public.cancel_appointment_with_token(p_token text)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
