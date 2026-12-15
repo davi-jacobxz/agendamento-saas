@@ -22,7 +22,7 @@ const falha = (e: unknown) => {
   root.render(<Aviso titulo="Não foi possível arrancar" texto="Atualize a página. Se continuar, abra a consola do browser (F12) e envie o erro." />);
 };
 
-const rota = rotaDe(location.pathname);
+const rota = rotaDe(location.pathname, location.hash);
 
 if (rota.tipo === "nao-encontrada") {
   root.render(<Aviso titulo="Página não encontrada" texto="Verifique o endereço que recebeu." />);
