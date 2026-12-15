@@ -26,6 +26,9 @@ const rota = rotaDe(location.pathname);
 
 if (rota.tipo === "nao-encontrada") {
   root.render(<Aviso titulo="Página não encontrada" texto="Verifique o endereço que recebeu." />);
+} else if (rota.tipo === "cancelamento") {
+  const token = rota.token;
+  import("./components/publico/Cancelamento").then(({ default: C }) => root.render(<C token={token} />)).catch(falha);
 } else if (rota.tipo === "privacidade") {
   import("./components/publico/Privacidade").then(({ default: P }) => root.render(<P />)).catch(falha);
 } else if (rota.tipo === "pagina") {
