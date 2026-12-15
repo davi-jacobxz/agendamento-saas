@@ -250,7 +250,9 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
         </div>
 
         {r.mensagem_confirmacao && <p className="mt-4 whitespace-pre-line text-left text-sm">{r.mensagem_confirmacao}</p>}
-        <p className="mt-4 text-left text-sm text-mute">Precisa de alterar ou cancelar? Contacte {negocio.nome}{link ? " pelo WhatsApp" : ""}.</p>
+        <p className="mt-4 text-left text-sm text-mute">Se precisar cancelar, use o link individual abaixo. Guarde-o: ele permite cancelar apenas esta marcação.</p>
+        {r.cancel_token && <a href={`/cancelar/${r.cancel_token}`} target="_blank" rel="noreferrer" className="btn-ghost mt-3 w-full">Cancelar esta marcação</a>}
+        <p className="mt-3 text-left text-sm text-mute">Para outras alterações, contacte {negocio.nome}{link ? " pelo WhatsApp" : ""}.</p>
 
         <div className="mt-6 space-y-3">
           {link && <a href={link} target="_blank" rel="noreferrer" className="btn-cor w-full">Confirmar pelo WhatsApp</a>}
