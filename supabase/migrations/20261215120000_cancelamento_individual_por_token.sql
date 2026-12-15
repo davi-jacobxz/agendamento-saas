@@ -2,7 +2,7 @@
 -- A migration é aditiva: não altera nem remove marcações existentes.
 create table if not exists public.appointment_cancel_tokens (
   token_hash text primary key,
-  appointment_id uuid not null references public.appointments(id) on delete cascade,
+  appointment_id uuid not null references public.appointments(id) on delete restrict,
   expires_at timestamptz not null default (now() + interval '90 days'),
   used_at timestamptz,
   created_at timestamptz not null default now()
