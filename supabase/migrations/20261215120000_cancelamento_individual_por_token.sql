@@ -119,7 +119,7 @@ begin
 
   update public.appointments
   set status = 'cancelado', cancelado_em = now()
-  where id = v_appointment_id and status = 'confirmado'
+  where id = v_appointment_id and status = 'confirmado' and inicio > now()
   returning status into v_status;
 
   update public.appointment_cancel_tokens set used_at = now() where token_hash = v_hash;
