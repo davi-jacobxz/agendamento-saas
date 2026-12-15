@@ -66,7 +66,10 @@ export function Agenda({ dados, recarregar }: Props) {
               className={`min-h-[44px] px-5 text-sm font-semibold ${vista === v ? "bg-moss text-white" : "bg-paper"}`}>{v === "dia" ? "Dia" : "Semana"}</button>
           ))}
         </div>
-        <button type="button" className="btn-primary btn-sm" onClick={() => setNova(true)}>Nova marcação</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost btn-sm" onClick={() => { setLista(null); void carregar(); }} disabled={lista === null} aria-label="Atualizar agenda">Atualizar</button>
+          <button type="button" className="btn-primary btn-sm" onClick={() => setNova(true)}>Nova marcação</button>
+        </div>
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2">
