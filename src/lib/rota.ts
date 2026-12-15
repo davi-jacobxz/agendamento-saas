@@ -3,11 +3,12 @@ export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const RESERVADOS = ["admin", "api", "login", "painel", "privacidade", "app", "assets", "static", "suporte", "super", "sw", "manifest", "robots", "sitemap"];
 const APP = ["", "login", "painel", "admin", "suporte", "super"];
 
-export type Rota = { tipo: "app" } | { tipo: "privacidade" } | { tipo: "pagina"; slug: string } | { tipo: "nao-encontrada" };
+export type Rota = { tipo: "app" } | { tipo: "privacidade" } | { tipo: "pagina"; slug: string } | { tipo: "cancelamento"; token: string } | { tipo: "nao-encontrada" };
 
 export function rotaDe(pathname: string): Rota {
   const seg = pathname.split("/").filter(Boolean).map((s) => s.toLowerCase());
   if (seg.length === 0) return { tipo: "app" };
+  if (seg.length === 2 && seg[0] === "cancelar" && /^[a-f0-9]{64}$/.test(seg[1])) return { tipo: "cancelamento", token: seg[1] };
   if (seg.length > 1) return { tipo: "nao-encontrada" };
   const [s] = seg;
   if (APP.includes(s)) return { tipo: "app" };
