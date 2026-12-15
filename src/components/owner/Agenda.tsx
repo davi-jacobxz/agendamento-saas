@@ -9,9 +9,12 @@ function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
   if (!telefone) return null;
 
   const diaMarcacao = lisbonDateInput(m.inicio);
+  const hoje = todayLisbon();
+  const amanha = addDaysToDateStr(hoje, 1);
+  const quando = diaMarcacao === hoje ? "hoje" : diaMarcacao === amanha ? "amanhã" : "no dia " + fmtDayLong(diaMarcacao);
   const nome = m.nome_cliente?.trim();
   const saudacao = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
-  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " no dia " + diaMarcacao + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
+  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " " + quando + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
   return "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem);
 }
 
