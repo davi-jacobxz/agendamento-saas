@@ -12,6 +12,8 @@ describe("rotaDe", () => {
   it("link de cancelamento aceita apenas token hexadecimal de 64 caracteres", () => {
     const token = "a".repeat(64);
     expect(rotaDe(`/cancelar/${token}`)).toEqual({ tipo: "cancelamento", token });
+    expect(rotaDe("/", `#cancelar=${token}`)).toEqual({ tipo: "cancelamento", token });
+    expect(rotaDe("/", `#cancelar=${"z".repeat(64)}`).tipo).toBe("app");
     for (const path of ["/cancelar/curto", `/cancelar/${"g".repeat(64)}`, `/cancelar/${"a".repeat(63)}`, `/cancelar/${"a".repeat(64)}/extra`]) {
       expect(rotaDe(path).tipo).toBe("nao-encontrada");
     }
