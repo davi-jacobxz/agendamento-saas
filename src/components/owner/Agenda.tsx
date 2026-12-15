@@ -9,9 +9,12 @@ function linkLembreteWhatsApp(m: Marcacao, servico: string): string | null {
   if (!telefone) return null;
 
   const diaMarcacao = lisbonDateInput(m.inicio);
+  const hoje = todayLisbon();
+  const amanha = addDaysToDateStr(hoje, 1);
+  const quando = diaMarcacao === hoje ? "hoje" : diaMarcacao === amanha ? "amanhã" : "no dia " + fmtDayLong(diaMarcacao);
   const nome = m.nome_cliente?.trim();
   const saudacao = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
-  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " no dia " + diaMarcacao + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
+  const mensagem = saudacao + " Passando para lembrar do seu agendamento de " + servico + " " + quando + ", às " + fmtTime(m.inicio) + ". Esperamos por si!";
   return "https://wa.me/" + telefone.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensagem);
 }
 
@@ -63,7 +66,10 @@ export function Agenda({ dados, recarregar }: Props) {
               className={`min-h-[44px] px-5 text-sm font-semibold ${vista === v ? "bg-moss text-white" : "bg-paper"}`}>{v === "dia" ? "Dia" : "Semana"}</button>
           ))}
         </div>
-        <button type="button" className="btn-primary btn-sm" onClick={() => setNova(true)}>Nova marcação</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost btn-sm" onClick={() => { setLista(null); void carregar(); }} disabled={lista === null} aria-label="Atualizar agenda">Atualizar</button>
+          <button type="button" className="btn-primary btn-sm" onClick={() => setNova(true)}>Nova marcação</button>
+        </div>
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2">

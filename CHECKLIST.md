@@ -28,6 +28,14 @@ Faça no **telemóvel** e no computador. Marque cada item.
 - [ ] Escolher serviço → (profissional) → dia → hora → nome e telemóvel → **Confirmar marcação**.
 - [ ] A caixinha de consentimento **não vem marcada**; o link “Política de privacidade” abre a política **com o nome e a morada do negócio**.
 - [ ] Aparece a tela “Marcação confirmada” com o “x” para fechar; o botão do WhatsApp abre a conversa com a mensagem pronta.
+- [ ] A confirmação apresenta o link individual para cancelar esta marcação; o link continua acessível em “Ver detalhes” depois de fechar a confirmação.
+- [ ] Abrir o link não cancela automaticamente: a cliente precisa confirmar a ação.
+- [ ] Confirmar o link cancela somente a marcação correspondente e liberta o horário.
+- [ ] Reabrir o mesmo link não cancela novamente; deve informar que já foi utilizado.
+- [ ] Um link não permite cancelar outra marcação; links inválidos ou expirados são recusados.
+- [ ] Uma marcação passada não pode ser cancelada pelo link.
+- [ ] O token fica no fragmento da URL (depois de #), não no caminho enviado ao servidor.
+- [ ] Não são enviados lembretes automáticos por e-mail.
 - [ ] **Duplicados**: abrir a mesma página em **dois telemóveis**, escolher a mesma hora e confirmar quase ao mesmo tempo → só um consegue; o outro vê “Esse horário acabou de ser ocupado”.
 - [ ] Marcar no **mesmo dia, em horas diferentes** → ambos aceites.
 - [ ] **Serviços diferentes à mesma hora**: marcar um serviço às 09:00 e tentar outro serviço às 09:00 (e às 09:15, a meio do primeiro) → o segundo é sempre recusado e a página nem mostra esses horários.

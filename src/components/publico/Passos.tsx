@@ -229,6 +229,16 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
   const num = (negocio.whatsapp ?? "").replace(/\D/g, "");
   const link = num.length >= 8 && num.length <= 15 ? `https://wa.me/${num}?text=${encodeURIComponent(texto)}` : null;
   const primeiroNome = m.nome_cliente.trim().split(/\s+/)[0];
+  const [linkCopiado, setLinkCopiado] = useState(false);
+  async function copiarLinkCancelamento() {
+    if (!r.cancel_token) return;
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/#cancelar=${r.cancel_token}`);
+      setLinkCopiado(true);
+    } catch {
+      setLinkCopiado(false);
+    }
+  }
 
   return (
     <dialog ref={ref} aria-labelledby="conf-titulo" onCancel={(e) => { e.preventDefault(); onFechar(); }} onClick={(e) => { if (e.target === ref.current) onFechar(); }}
@@ -250,7 +260,9 @@ export function ConfirmacaoModal({ r, negocio, mostrarProf, onFechar }: { r: Res
         </div>
 
         {r.mensagem_confirmacao && <p className="mt-4 whitespace-pre-line text-left text-sm">{r.mensagem_confirmacao}</p>}
-        <p className="mt-4 text-left text-sm text-mute">Precisa de alterar ou cancelar? Contacte {negocio.nome}{link ? " pelo WhatsApp" : ""}.</p>
+        <p className="mt-4 text-left text-sm text-mute">Guarde o link individual abaixo caso precise cancelar esta marcação mais tarde.</p>
+        {r.cancel_token && <div className="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" className="btn-ghost w-full" onClick={() => void copiarLinkCancelamento()}>{linkCopiado ? "Link copiado" : "Copiar link"}</button><a href={`/#cancelar=${r.cancel_token}`} target="_blank" rel="noreferrer" className="btn-ghost w-full">Abrir link</a></div>}
+        <p className="mt-3 text-left text-sm text-mute">Para outras alterações, contacte {negocio.nome}{link ? " pelo WhatsApp" : ""}.</p>
 
         <div className="mt-6 space-y-3">
           {link && <a href={link} target="_blank" rel="noreferrer" className="btn-cor w-full">Confirmar pelo WhatsApp</a>}

@@ -38,7 +38,13 @@ export async function horariosLivres(slug: string, servico: string, profissional
 export interface ResultadoMarcacao {
   ok: boolean; code?: string; mensagem?: string;
   marcacao?: { id: string; inicio: string; fim: string; servico: string; duracao_minutos: number; preco_cents: number; profissional: string; nome_cliente: string };
-  mensagem_confirmacao?: string | null; whatsapp?: string | null; negocio?: string;
+  mensagem_confirmacao?: string | null; whatsapp?: string | null; negocio?: string; cancel_token?: string;
+}
+
+export async function cancelarMarcacao(token: string): Promise<{ ok: boolean; mensagem: string }> {
+  const { data, error } = await pub.rpc("cancel_appointment_with_token", { p_token: token });
+  if (error) throw error;
+  return data as { ok: boolean; mensagem: string };
 }
 
 export async function marcar(a: { slug: string; servico: string; profissional: string | null; inicio: string; nome: string; telefone: string; consentimento: boolean; website: string }): Promise<ResultadoMarcacao> {

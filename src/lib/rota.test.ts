@@ -9,8 +9,16 @@ describe("rotaDe", () => {
     expect(rotaDe("/Studio-Ana")).toEqual({ tipo: "pagina", slug: "studio-ana" });
   });
   it("privacidade", () => expect(rotaDe("/privacidade")).toEqual({ tipo: "privacidade" }));
+  it("link de cancelamento aceita apenas token hexadecimal de 64 caracteres", () => {
+    const token = "a".repeat(64);
+    expect(rotaDe("/", `#cancelar=${token}`)).toEqual({ tipo: "cancelamento", token });
+    expect(rotaDe("/", `#cancelar=${"z".repeat(64)}`).tipo).toBe("app");
+    for (const path of ["/cancelar/curto", `/cancelar/${"g".repeat(64)}`, `/cancelar/${"a".repeat(63)}`, `/cancelar/${"a".repeat(64)}/extra`]) {
+      expect(rotaDe(path).tipo).toBe("nao-encontrada");
+    }
+  });
   it("reservados, curtos e inválidos não são páginas", () => {
-    for (const p of ["/api", "/assets", "/sw", "/ab", "/a_b_c", "/-ana", "/ana--b", "/x".repeat(2), "/a/b"]) expect(rotaDe(p).tipo).toBe("nao-encontrada");
+    for (const p of ["/api", "/assets", "/sw", "/ab", "/a_b_c", "/-ana", "/ana--b", "/x".repeat(2), "/a/b", `/cancelar/${"a".repeat(64)}`]) expect(rotaDe(p).tipo).toBe("nao-encontrada");
   });
 });
 

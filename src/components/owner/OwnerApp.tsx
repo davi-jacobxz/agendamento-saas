@@ -31,12 +31,15 @@ export function OwnerApp() {
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aba, setAba] = useState<Aba>("agenda");
+  const [atualizando, setAtualizando] = useState(false);
 
   const carregar = useCallback(async () => {
+    setAtualizando(true);
     try {
       const [negocio, profs, servs, ligs, horarios] = await Promise.all([meuNegocio(), listarProfissionais(), listarServicos(), listarLigacoes(), listarHorarios()]);
       setDados({ negocio, profs, servs, ligs, horarios }); setErro(null);
     } catch (e) { setErro(erroDono(e)); }
+    finally { setAtualizando(false); }
   }, []);
   useEffect(() => { void carregar(); }, [carregar]);
 
@@ -56,8 +59,12 @@ export function OwnerApp() {
     <div className="admin-theme mx-auto min-h-screen max-w-3xl px-4 pb-28" style={{ "--admin-cor": dados.negocio.secondary_color, "--admin-texto": dados.negocio.text_color ?? "#14211f", "--admin-cor-text": readableTextColor(dados.negocio.secondary_color), "--admin-cor-legivel": contrastWithWhite(dados.negocio.secondary_color) >= 4.5 ? dados.negocio.secondary_color : "#14211f" } as CSSProperties}>
       <header className="flex items-center justify-between gap-3 py-4">
         <h1 className="min-w-0 truncate text-xl font-bold tracking-tight">{dados.negocio.name}</h1>
-        <button type="button" aria-current={aba === "conta" ? "page" : undefined} className={`btn-sm ${aba === "conta" ? "btn-primary" : "btn-ghost"}`} onClick={() => setAba("conta")}>Conta</button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" className="btn-ghost btn-sm" onClick={() => void carregar()} disabled={atualizando} aria-label="Atualizar painel">{atualizando ? "A atualizar…" : "Atualizar"}</button>
+          <button type="button" aria-current={aba === "conta" ? "page" : undefined} className={`btn-sm ${aba === "conta" ? "btn-primary" : "btn-ghost"}`} onClick={() => setAba("conta")}>Conta</button>
+        </div>
       </header>
+      {erro && dados && <p role="alert" className="mb-4 rounded-lg border border-brick/30 bg-brick/5 px-4 py-3 text-sm text-brick">{erro} Os dados apresentados podem estar desatualizados.</p>}
       {aviso && <p role="alert" className="mb-4 rounded-lg border border-brass/40 bg-brass/10 px-4 py-3 text-sm font-semibold text-brass">{aviso}</p>}
       <main>
         {aba === "agenda" && <Agenda {...props} />}
