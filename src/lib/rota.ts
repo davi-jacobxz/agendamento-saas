@@ -11,7 +11,6 @@ export function rotaDe(pathname: string, hash = ""): Rota {
     const token = /^#cancelar=([a-f0-9]{64})$/.exec(hash)?.[1];
     return token ? { tipo: "cancelamento", token } : { tipo: "app" };
   }
-  if (seg.length === 2 && seg[0] === "cancelar" && /^[a-f0-9]{64}$/.test(seg[1])) return { tipo: "cancelamento", token: seg[1] };
   if (seg.length > 1) return { tipo: "nao-encontrada" };
   const [s] = seg;
   if (APP.includes(s)) return { tipo: "app" };
